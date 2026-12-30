@@ -1,3 +1,42 @@
+# Passdi – Hệ thống chợ thanh lý trực tuyến
+
+Đồ án chuyên ngành, Khoa Công nghệ Thông tin, Trường Kỹ thuật và Công nghệ, Đại học Trà Vinh.
+
+| | |
+| --- | --- |
+| Sinh viên | Phan Hoàng Dinh – lớp DA23TTA – MSSV 110123006 |
+| Giảng viên hướng dẫn | ThS. Phạm Thị Trúc Mai |
+| Email | phanhoangdinh106@gmail.com |
+| Điện thoại | 0913082491 |
+| Bản chạy thử | https://passdi.onrender.com (máy chủ miễn phí, lần mở đầu có thể chờ khoảng 1 phút) |
+
+## Đồ án đã làm được
+
+Passdi là sàn mua bán đồ đã qua sử dụng giữa người với người (C2C), gồm ba giao diện người mua, người bán và quản trị viên:
+
+- Mua ngay, thương lượng giá và đấu giá cập nhật thời gian thực qua WebSocket.
+- Giỏ hàng nhiều gian hàng, đặt hàng thanh toán khi nhận hàng, trả hàng, đánh giá, tố cáo và chế tài gian hàng.
+- Trợ lý Passi tư vấn giá và gợi ý sản phẩm bằng Gemini API và kỹ thuật RAG.
+- Dịch vụ tin đăng và gói gian hàng Mall thanh toán qua ZaloPay (môi trường thử nghiệm).
+- Trang quản trị: người dùng, gian hàng, danh mục, tin đăng, đơn hàng, doanh thu dịch vụ và nội dung trang web.
+
+Công nghệ: Vue 3 + Vite, Bootstrap, Laravel 13 (REST API, Sanctum, Reverb), MySQL / TiDB Cloud, triển khai trên Render.
+
+## Cấu trúc repository
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `frontend/` | Mã nguồn giao diện Vue |
+| `backend/` | Mã nguồn API Laravel, migration và dữ liệu mẫu |
+| `docker/`, `docker-compose.yml`, `Dockerfile`, `deploy/` | Chạy bằng Docker và triển khai lên máy chủ |
+| `progress-report/` | Báo cáo tiến độ hằng tuần |
+| `thesis/` | Báo cáo đồ án (doc, pdf), slide và poster (abs), tài liệu tham khảo (refs) |
+| `docs/` | Tài liệu kỹ thuật và báo cáo kiểm chứng từng phần |
+
+Hướng dẫn cài đặt và chạy trên máy ở phần bên dưới.
+
+---
+
 # Secondhand Marketplace — Passdi
 
 **Passdi** ("Không dùng nữa? Passdi!") is a Vietnamese secondhand marketplace with Buyer, Seller and Admin interfaces. The name, slogan and page titles come from `frontend/src/config/brand.js`; the logo is `frontend/src/components/ui/BrandLogo.vue` (badge and wordmark images in `frontend/src/assets/brand/`, favicon `frontend/public/favicon.png`). The site has a light and a dark theme: it follows the operating system until the visitor picks one with the sun/moon button in the header or under "Giao diện" in the account menu (stored in `localStorage` as `passdi:theme`). The auction area is always dark. Colour tokens live in `frontend/src/styles/tokens.css`; `node frontend/scripts/contrast.mjs` checks their contrast. The application uses Vue 3/Vite, Bootstrap, Pinia, Chart.js and homepage-only GSAP; Laravel 13/Sanctum provides the JSON API, cookie authentication and MySQL persistence.
