@@ -4,6 +4,7 @@
 | --- | --- |
 | `doc/` | Báo cáo đồ án dạng Word (.docx) |
 | `pdf/` | Báo cáo đồ án dạng PDF |
+| `html/` | Báo cáo đồ án dạng web |
 | `abs/` | Slide bảo vệ (.pptx) và poster (.pdf) |
 | `refs/` | Danh sách tài liệu tham khảo |
 

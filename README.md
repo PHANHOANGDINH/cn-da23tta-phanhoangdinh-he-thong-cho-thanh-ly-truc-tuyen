@@ -26,20 +26,21 @@ Công nghệ: Vue 3 + Vite, Bootstrap, Laravel 13 (REST API, Sanctum, Reverb), M
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `frontend/` | Mã nguồn giao diện Vue |
-| `backend/` | Mã nguồn API Laravel, migration và dữ liệu mẫu |
-| `docker/`, `docker-compose.yml`, `Dockerfile`, `deploy/` | Chạy bằng Docker và triển khai lên máy chủ |
+| `setup/` | Hướng dẫn cài đặt, dữ liệu thử, sơ đồ triển khai |
+| `src/` | Mã nguồn: `src/backend` (API Laravel, migration, dữ liệu mẫu), `src/frontend` (giao diện Vue) |
 | `progress-report/` | Báo cáo tiến độ hằng tuần |
-| `thesis/` | Báo cáo đồ án (doc, pdf), slide và poster (abs), tài liệu tham khảo (refs) |
+| `thesis/` | Báo cáo đồ án: `doc`, `pdf`, `html`, `abs` (slide, poster), `refs` (tài liệu tham khảo) |
+| `soft/` | Danh sách phần mềm sử dụng kèm đường dẫn tải |
+| `docker/`, `docker-compose.yml`, `Dockerfile`, `deploy/` | Chạy bằng Docker và triển khai lên máy chủ |
 | `docs/` | Tài liệu kỹ thuật và báo cáo kiểm chứng từng phần |
 
-Hướng dẫn cài đặt và chạy trên máy ở phần bên dưới.
+Hướng dẫn cài đặt nhanh: [`setup/README.md`](setup/README.md). Hướng dẫn chi tiết (tiếng Anh) ở phần bên dưới.
 
 ---
 
 # Secondhand Marketplace — Passdi
 
-**Passdi** ("Không dùng nữa? Passdi!") is a Vietnamese secondhand marketplace with Buyer, Seller and Admin interfaces. The name, slogan and page titles come from `frontend/src/config/brand.js`; the logo is `frontend/src/components/ui/BrandLogo.vue` (badge and wordmark images in `frontend/src/assets/brand/`, favicon `frontend/public/favicon.png`). The site has a light and a dark theme: it follows the operating system until the visitor picks one with the sun/moon button in the header or under "Giao diện" in the account menu (stored in `localStorage` as `passdi:theme`). The auction area is always dark. Colour tokens live in `frontend/src/styles/tokens.css`; `node frontend/scripts/contrast.mjs` checks their contrast. The application uses Vue 3/Vite, Bootstrap, Pinia, Chart.js and homepage-only GSAP; Laravel 13/Sanctum provides the JSON API, cookie authentication and MySQL persistence.
+**Passdi** ("Không dùng nữa? Passdi!") is a Vietnamese secondhand marketplace with Buyer, Seller and Admin interfaces. The name, slogan and page titles come from `src/frontend/src/config/brand.js`; the logo is `src/frontend/src/components/ui/BrandLogo.vue` (badge and wordmark images in `src/frontend/src/assets/brand/`, favicon `src/frontend/public/favicon.png`). The site has a light and a dark theme: it follows the operating system until the visitor picks one with the sun/moon button in the header or under "Giao diện" in the account menu (stored in `localStorage` as `passdi:theme`). The auction area is always dark. Colour tokens live in `src/frontend/src/styles/tokens.css`; `node frontend/scripts/contrast.mjs` checks their contrast. The application uses Vue 3/Vite, Bootstrap, Pinia, Chart.js and homepage-only GSAP; Laravel 13/Sanctum provides the JSON API, cookie authentication and MySQL persistence.
 
 Canonical documentation entry point: [Final project index](docs/final-project-index.md), including the [release checklist](docs/final-release-checklist.md).
 
@@ -65,7 +66,7 @@ Prerequisites: XAMPP MySQL/MariaDB, a compatible **PHP 8.4 CLI** for the install
 The installed `composer.lock` resolves packages that need **PHP ≥ 8.4.1**; `vendor/composer/platform_check.php` stops every Artisan command on anything older. `composer.json` still says `^8.3`, but the lockfile is what runs.
 
 - **XAMPP's bundled PHP 8.0 cannot run this backend.** `php artisan …` fails immediately with "Your Composer dependencies require a PHP version >= 8.4.1".
-- Recommended: use the PHP 8.4 CLI shipped with Laravel Herd and call it explicitly when `php` on PATH is the XAMPP one, for example `& "$env:USERPROFILE\.config\herd\bin\php84\php.exe" artisan serve --host=127.0.0.1 --port=8000`. `backend/serve.ps1 -PhpExecutable <path>` accepts the same executable.
+- Recommended: use the PHP 8.4 CLI shipped with Laravel Herd and call it explicitly when `php` on PATH is the XAMPP one, for example `& "$env:USERPROFILE\.config\herd\bin\php84\php.exe" artisan serve --host=127.0.0.1 --port=8000`. `src/backend/serve.ps1 -PhpExecutable <path>` accepts the same executable.
 - Alternative: replace XAMPP's `php` directory with a PHP 8.4 build (keep the required extensions enabled) so that `php --version` reports 8.4.1 or newer.
 - **MySQL can stay on XAMPP** (or any existing local MySQL service on `127.0.0.1:3306`); only the PHP CLI has to be 8.4.
 
@@ -75,10 +76,10 @@ A working local system needs MySQL plus these four long-running processes, each 
 
 | # | Directory | Command | Purpose |
 | --- | --- | --- | --- |
-| 1 | `backend/` | `php artisan serve --host=127.0.0.1 --port=8000` | JSON API |
-| 2 | `backend/` | `php artisan reverb:start` | WebSocket server for auctions, notifications and video comments |
-| 3 | `backend/` | `php artisan schedule:work` | Runs `auctions:sync` and `zalopay:reconcile` every minute |
-| 4 | `frontend/` | `npm run dev` | Vue SPA and development proxy |
+| 1 | `src/backend/` | `php artisan serve --host=127.0.0.1 --port=8000` | JSON API |
+| 2 | `src/backend/` | `php artisan reverb:start` | WebSocket server for auctions, notifications and video comments |
+| 3 | `src/backend/` | `php artisan schedule:work` | Runs `auctions:sync` and `zalopay:reconcile` every minute |
+| 4 | `src/frontend/` | `npm run dev` | Vue SPA and development proxy |
 
 > **`schedule:work` is not optional.** Without it, auctions never switch to LIVE or ENDED on their own (no winner is finalized, no checkout reminder is sent) and unresolved ZaloPay attempts are never reconciled. Bids outside the time window are still rejected by the API, but the stored auction status stays stale until the scheduler runs.
 
@@ -92,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
 
 ### Docker (alternative to the four windows)
 
-`docker-compose.yml` runs the same four processes in containers (PHP 8.4 image with the 50 MiB upload limits, Node 24 for Vite). MySQL **stays on the host** (XAMPP on `127.0.0.1:3306`); `backend/.env` and `frontend/.env` are reused unchanged and only the in-container addresses are overridden (`DB_HOST=host.docker.internal`, `REVERB_HOST=reverb`, Vite proxy `http://backend:8000`).
+`docker-compose.yml` runs the same four processes in containers (PHP 8.4 image with the 50 MiB upload limits, Node 24 for Vite). MySQL **stays on the host** (XAMPP on `127.0.0.1:3306`); `src/backend/.env` and `src/frontend/.env` are reused unchanged and only the in-container addresses are overridden (`DB_HOST=host.docker.internal`, `REVERB_HOST=reverb`, Vite proxy `http://backend:8000`).
 
 1. Start Docker Desktop and MySQL. Stop `start-dev.ps1` windows first: ports 8000, 8080 and 5173 are published on `127.0.0.1`.
 2. From the repository root:
@@ -105,11 +106,11 @@ docker compose down            # stop
 
 3. Open **http://localhost:5173**. Run one-off commands in the image, e.g. `docker compose exec backend php artisan migrate:status`.
 
-Notes: `backend/vendor` is shared with the host (run `composer install` on the host); the frontend uses its own `node_modules` volume, reinstalled automatically when `package-lock.json` changes. Vite watches files by polling inside Docker. Run tests on the host as before (they only use `secondhand_marketplace_test`). Do not run the Docker scheduler and a host `schedule:work` at the same time.
+Notes: `src/backend/vendor` is shared with the host (run `composer install` on the host); the frontend uses its own `node_modules` volume, reinstalled automatically when `package-lock.json` changes. Vite watches files by polling inside Docker. Run tests on the host as before (they only use `secondhand_marketplace_test`). Do not run the Docker scheduler and a host `schedule:work` at the same time.
 
 ### First-time setup
 
-Start XAMPP MySQL. Create `secondhand_marketplace` only if it does not exist. Configure a local database user with access to this database; keep its username/password in private `backend/.env`. Do not replace an existing database or existing env/key.
+Start XAMPP MySQL. Create `secondhand_marketplace` only if it does not exist. Configure a local database user with access to this database; keep its username/password in private `src/backend/.env`. Do not replace an existing database or existing env/key.
 
 ```powershell
 cd backend
@@ -175,7 +176,7 @@ The scheduler starts/finalizes due auctions. Broadcasts run after commit without
 
 A5 adds persistent auction/order notifications at `/notifications` and a bell in Buyer, Seller and Admin headers. The database is authoritative; private Reverb delivery happens after commit. Offline notifications reload on login, reconnect or returning to the app. Set `AUCTION_CHECKOUT_REMINDER_MINUTES=60` for a single pre-expiry reminder (`0` disables it). The same `schedule:work` process starts/finalizes auctions and checks reminders every minute. Keep it running during demos. See [Auction A5 verification](docs/auction-a5-notifications-verification.md) for recipients, deduplication, race checks and limitations.
 
-For the default 50 MiB product-video limit, configure the CLI's `php.ini` with `upload_max_filesize=50M`, `post_max_size=60M`, `memory_limit=256M`, then restart the backend. Image validation remains 5 MiB/file and 8 images/product. The optional `backend/serve.ps1` applies `backend/dev/uploads.ini` to the normal CLI configuration and starts the same host/port. Application image/type/count rules remain unchanged.
+For the default 50 MiB product-video limit, configure the CLI's `php.ini` with `upload_max_filesize=50M`, `post_max_size=60M`, `memory_limit=256M`, then restart the backend. Image validation remains 5 MiB/file and 8 images/product. The optional `src/backend/serve.ps1` applies `src/backend/dev/uploads.ini` to the normal CLI configuration and starts the same host/port. Application image/type/count rules remain unchanged.
 
 Run `php artisan schedule:work` in another backend terminal when testing scheduled ZaloPay reconciliation. Stop local processes with Ctrl+C; neither process needs Apache or a container.
 
@@ -206,7 +207,7 @@ Copy examples only for fresh setup. Retain existing DB credentials, APP_KEY and 
 
 ## Optional Gmail SMTP for password reset
 
-The default private local env can keep `MAIL_MAILER=log`. To send real email, configure these values **only in `backend/.env`** after obtaining credentials for a sender you control:
+The default private local env can keep `MAIL_MAILER=log`. To send real email, configure these values **only in `src/backend/.env`** after obtaining credentials for a sender you control:
 
 ```dotenv
 MAIL_MAILER=smtp
@@ -236,7 +237,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Use Login -> Forgot Password at http://localhost:5173 with a controlled demo recipient that has an account in the selected safe demo database. Confirm Inbox/Spam receipt, open the localhost:5173 reset link, choose a new application password and log in. Reusing that link must fail. An unknown address must receive the same generic API message without receiving a reset email. SMTP acceptance alone does not prove inbox receipt; the recipient must confirm it. Do not change existing development account emails/passwords solely to demonstrate delivery; use a disposable account/database.
 
-For developers without SMTP credentials, set `MAIL_MAILER=log`, clear config cache and restart. Reset email/link then appears in private `backend/storage/logs/laravel.log`. This is an explicit fallback, not an automatic SMTP-to-log substitution. Generic forgot-password success is not proof of delivery: transport errors intentionally preserve that response, so inspect sanitized notification errors privately. Never publish App Passwords, reset links, env files, SMTP exception details or logs.
+For developers without SMTP credentials, set `MAIL_MAILER=log`, clear config cache and restart. Reset email/link then appears in private `src/backend/storage/logs/laravel.log`. This is an explicit fallback, not an automatic SMTP-to-log substitution. Generic forgot-password success is not proof of delivery: transport errors intentionally preserve that response, so inspect sanitized notification errors privately. Never publish App Passwords, reset links, env files, SMTP exception details or logs.
 
 Troubleshooting: verify sender/App Password eligibility and authentication, port 587 connectivity, TLS/CA trust and the intended mailer; check spam and account-provider sending limits. Gmail-account password changes can revoke App Passwords. Do not use the normal Gmail password or turn off TLS verification.
 
@@ -244,7 +245,7 @@ SMTP setup and regression checks passed; authenticated delivery/inbox verificati
 
 ## Password reset, uploads and payment testing
 
-Login → “Quên mật khẩu?” sends a generic response. With the default log mailer, find the reset email/link in **`backend/storage/logs/laravel.log`**, open the localhost:5173 reset link and return to Login after resetting. Keep log files private: reset links are sensitive. No Mailpit service is required. The broker handles token expiry and one-time use; normal responses contain no token.
+Login → “Quên mật khẩu?” sends a generic response. With the default log mailer, find the reset email/link in **`src/backend/storage/logs/laravel.log`**, open the localhost:5173 reset link and return to Login after resetting. Keep log files private: reset links are sensitive. No Mailpit service is required. The broker handles token expiry and one-time use; normal responses contain no token.
 
 Product uploads use Laravel's **public** disk explicitly. `php artisan storage:link` exposes `storage/app/public` at `public/storage`; on Windows the link can be a junction. Files persist on the local filesystem across backend restarts. Preserve that directory and existing files. Do not expose private storage or logs. Existing avatar/shop-logo capabilities are unchanged.
 
@@ -252,7 +253,7 @@ COD is the reproducible offline payment demo. ZaloPay uses authorized **Sandbox*
 
 ## Demo data and presentation
 
-Use the additive **FinalDemoSeeder** for the complete local C1 demo. Configure a private `DEMO_PASSWORD` (at least 12 characters) in `backend/.env`; no usable password is committed. It creates six isolated `c1-*@example.test` accounts: one Admin, two Sellers and three Buyers. Existing accounts/passwords and unrelated records are preserved; reruns do not reset presentation progress.
+Use the additive **FinalDemoSeeder** for the complete local C1 demo. Configure a private `DEMO_PASSWORD` (at least 12 characters) in `src/backend/.env`; no usable password is committed. It creates six isolated `c1-*@example.test` accounts: one Admin, two Sellers and three Buyers. Existing accounts/passwords and unrelated records are preserved; reruns do not reset presentation progress.
 
 ```powershell
 cd backend
@@ -292,7 +293,7 @@ Open `http://localhost:5173`. [Presentation script and accounts](docs/demo-scrip
 
 ## Tests
 
-Backend tests strictly require a separate MySQL database named **`secondhand_marketplace_test`** and APP_ENV=testing. Create it and grant a configured test user access; copy `backend/.env.testing.example` to `.env.testing` only if missing, fill private credentials/key, and retain the development database separately. Do not redirect tests to the development DB.
+Backend tests strictly require a separate MySQL database named **`secondhand_marketplace_test`** and APP_ENV=testing. Create it and grant a configured test user access; copy `src/backend/.env.testing.example` to `.env.testing` only if missing, fill private credentials/key, and retain the development database separately. Do not redirect tests to the development DB.
 
 ```powershell
 cd backend
@@ -308,19 +309,19 @@ npm run lint
 npm run build
 ```
 
-`npm run build` creates static files in `frontend/dist`; the Vite development proxy is not bundled into production output. Production hosting needs a separately configured API/reverse proxy; `vite preview` is not this documented authenticated development workflow.
+`npm run build` creates static files in `src/frontend/dist`; the Vite development proxy is not bundled into production output. Production hosting needs a separately configured API/reverse proxy; `vite preview` is not this documented authenticated development workflow.
 
 ## Project structure and features
 
-- `backend/`: Laravel API, policies, validation, services, migrations, seeders and PHPUnit tests.
-- `frontend/`: Vue pages/layouts, API clients, Pinia stores, shared UI, Vite configuration and Vitest tests.
+- `src/backend/`: Laravel API, policies, validation, services, migrations, seeders and PHPUnit tests.
+- `src/frontend/`: Vue pages/layouts, API clients, Pinia stores, shared UI, Vite configuration and Vitest tests.
 - `docs/`: API summary, current local setup/demo guide and historical verification reports.
 
 Implemented: registration/login/logout/session/profile, forgot/reset password, owned addresses, public product/shop/category discovery, seller shop/product/image workflows, moderation, cart, transactional idempotent checkout, COD, ZaloPay V2 Sandbox integration, buyer/seller orders, reviews, Seller/Admin dashboards and administration. Buyer/seller text messaging, persistent in-app auction notifications and auction backend/realtime infrastructure are also available. Homepage Video Review discovery, Theater mode and persistent realtime plain-text comments are implemented. The realtime auction Arena and Seller auction management are implemented. Winner checkout creates one ordinary Order/ShopOrder/OrderItem at the winning bid price and reuses COD/ZaloPay payment attempts; refund, payout and commission remain out of scope.
 
 ## Status and limitations
 
-Extension status: D1 search/filter ✅, D2 wishlist ✅, D3 reports ✅, **D4 Seller Inventory & Action Center ✅** (`/seller/inventory`, action center on the Seller dashboard; see [D4 verification](docs/extension-d4-seller-inventory-verification.md)). The post-audit fix waves are recorded in [fix wave 1–2 verification](docs/fix-wave-1-2-verification.md). **D5 Admin Action Center ✅** (`/admin`, payment reconciliation at `/admin/payments`, auction oversight and Admin cancellation at `/admin/auctions`; see [D5 verification](docs/extension-d5-admin-action-center-verification.md)). D5 adds two additive migrations: run `php artisan migrate` after pulling (three nullable columns on `payments`, one CHECK on `reports`). Optional thresholds: `ADMIN_FLAGGED_MIN_REPORTS=3`, `ADMIN_FLAGGED_WINDOW_DAYS=30`, `ADMIN_AUCTION_OVERDUE_MINUTES=2`. **D7 Recommendations ✅** ("Gợi ý cho bạn" on the home page, "Sản phẩm tương tự" on product detail; formula in [recommendation scoring](docs/recommendation-scoring.md)). D7 adds one additive migration (`product_views`, `search_logs`, two indexes): run `php artisan migrate` after pulling. Weights live in `backend/config/recommendations.php`. D6 was skipped by decision.
+Extension status: D1 search/filter ✅, D2 wishlist ✅, D3 reports ✅, **D4 Seller Inventory & Action Center ✅** (`/seller/inventory`, action center on the Seller dashboard; see [D4 verification](docs/extension-d4-seller-inventory-verification.md)). The post-audit fix waves are recorded in [fix wave 1–2 verification](docs/fix-wave-1-2-verification.md). **D5 Admin Action Center ✅** (`/admin`, payment reconciliation at `/admin/payments`, auction oversight and Admin cancellation at `/admin/auctions`; see [D5 verification](docs/extension-d5-admin-action-center-verification.md)). D5 adds two additive migrations: run `php artisan migrate` after pulling (three nullable columns on `payments`, one CHECK on `reports`). Optional thresholds: `ADMIN_FLAGGED_MIN_REPORTS=3`, `ADMIN_FLAGGED_WINDOW_DAYS=30`, `ADMIN_AUCTION_OVERDUE_MINUTES=2`. **D7 Recommendations ✅** ("Gợi ý cho bạn" on the home page, "Sản phẩm tương tự" on product detail; formula in [recommendation scoring](docs/recommendation-scoring.md)). D7 adds one additive migration (`product_views`, `search_logs`, two indexes): run `php artisan migrate` after pulling. Weights live in `src/backend/config/recommendations.php`. D6 was skipped by decision.
 
 Current setup is Windows/local development. [Local setup and troubleshooting](docs/deployment-guide.md), [API summary](docs/api-summary.md), and [local verification](docs/xampp-local-verification.md) are current references. Previous deployment/phase reports are historical; their removed infrastructure commands are not current setup instructions. Archived container data volumes were retained during removal to avoid deleting previously seeded data.
 
@@ -350,4 +351,4 @@ Start with the [final project index](docs/final-project-index.md). It separates 
 - [Security](docs/final-security-summary.md) and [testing summary](docs/final-testing-summary.md): controls, C1 totals and explicit external/production limits.
 - [7–10 minute defense demo](docs/demo-script.md) and [Q&A](docs/defense-qa.md): preparation, clicks/talking points/results and fallbacks.
 
-Current automated totals after D8 Final Integration (2026-10-14): **475 backend tests / 5,502 assertions**, **479 frontend tests / 39 files**, Pint/lint/build PASS, the race suites re-run separately (21 tests), and **browser journeys A–H plus the voucher screens PASS** at 1440/390 px on an isolated stack bound to the test database ([D8 verification](docs/extension-d8-final-integration-verification.md), [how to run them](frontend/e2e/README.md)). **D8 ✅**; local tag `v1.0-defense`. **D6 Vouchers ✅** (shop and platform codes at checkout, `/seller/vouchers`, `/admin/vouchers`; rules, lock order and tests in [D6 verification](docs/extension-d6-vouchers-verification.md)); it adds one additive migration, so run `php artisan migrate` after pulling. Before D6, after the UI redesign, seller card stats and buy now, the totals were 460 / 5,137 and 472 / 38, plus a browser pass at 1440/390 px (public pages on the dev server as a guest; signed-in pages on an isolated stack bound to the test database). See [UI redesign verification](docs/ui-redesign-verification.md). After D7 the totals were 455 / 5,059 and 456 / 37. After D5 the totals were 444 / 4,950 and 449 / 36, with a D5 browser pass at 1440/1024/768/390 px on an isolated test stack. Historical C1 local-demo baseline: **352 backend tests / 3,504 assertions**, **355 frontend tests / 28 files**, **166 actual browser checks**, Pint/lint/build PASS. C2 is documentation-only and does not imply another regression run or production certification. Sandbox creation is verified; completed real payment/callback remains unverified manually. No real password/secret is included in the defense material.
+Current automated totals after D8 Final Integration (2026-10-14): **475 backend tests / 5,502 assertions**, **479 frontend tests / 39 files**, Pint/lint/build PASS, the race suites re-run separately (21 tests), and **browser journeys A–H plus the voucher screens PASS** at 1440/390 px on an isolated stack bound to the test database ([D8 verification](docs/extension-d8-final-integration-verification.md), [how to run them](src/frontend/e2e/README.md)). **D8 ✅**; local tag `v1.0-defense`. **D6 Vouchers ✅** (shop and platform codes at checkout, `/seller/vouchers`, `/admin/vouchers`; rules, lock order and tests in [D6 verification](docs/extension-d6-vouchers-verification.md)); it adds one additive migration, so run `php artisan migrate` after pulling. Before D6, after the UI redesign, seller card stats and buy now, the totals were 460 / 5,137 and 472 / 38, plus a browser pass at 1440/390 px (public pages on the dev server as a guest; signed-in pages on an isolated stack bound to the test database). See [UI redesign verification](docs/ui-redesign-verification.md). After D7 the totals were 455 / 5,059 and 456 / 37. After D5 the totals were 444 / 4,950 and 449 / 36, with a D5 browser pass at 1440/1024/768/390 px on an isolated test stack. Historical C1 local-demo baseline: **352 backend tests / 3,504 assertions**, **355 frontend tests / 28 files**, **166 actual browser checks**, Pint/lint/build PASS. C2 is documentation-only and does not imply another regression run or production certification. Sandbox creation is verified; completed real payment/callback remains unverified manually. No real password/secret is included in the defense material.

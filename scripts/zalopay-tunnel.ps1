@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Runs `cloudflared tunnel --url http://127.0.0.1:8000` (a free "quick tunnel", no account needed),
-  prints the public URL and the exact line to put in backend/.env. It never edits .env itself and never
+  prints the public URL and the exact line to put in src/backend/.env. It never edits .env itself and never
   prints any ZaloPay key. Stop it with Ctrl+C; the URL changes on every run.
 
 .EXAMPLE
@@ -44,7 +44,7 @@ $printed = $false
         Write-Host ''
         Write-Host "URL công khai: $url" -ForegroundColor Green
         Write-Host ''
-        Write-Host '1. Mở backend\.env và đặt (chỉ dòng này, không đổi key):'
+        Write-Host '1. Mở src\backend\.env và đặt (chỉ dòng này, không đổi key):'
         Write-Host "   ZALOPAY_CALLBACK_URL=$url/api/v1/payments/zalopay/callback" -ForegroundColor Yellow
         Write-Host '2. Xoá cache cấu hình rồi khởi động lại backend:'
         Write-Host '   C:\Users\axyz5\.config\herd\bin\php84\php.exe artisan config:clear' -ForegroundColor Yellow

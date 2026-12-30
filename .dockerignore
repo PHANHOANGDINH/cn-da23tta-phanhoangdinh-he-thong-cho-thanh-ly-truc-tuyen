@@ -20,23 +20,23 @@ start-dev.ps1
 
 # Installed or generated inside the image.
 **/node_modules
-backend/vendor
-frontend/dist
-frontend/coverage
-backend/public/storage
-backend/public/build
-backend/public/hot
+src/backend/vendor
+src/frontend/dist
+src/frontend/coverage
+src/backend/public/storage
+src/backend/public/build
+src/backend/public/hot
 
 # Local runtime data: uploads, logs, caches, sessions.
-backend/storage/app/public/*
-backend/storage/app/private/*
-backend/storage/framework/cache/*
-backend/storage/framework/sessions/*
-backend/storage/framework/testing/*
-backend/storage/framework/views/*
-backend/storage/logs/*
-backend/storage/pail
-backend/bootstrap/cache/*.php
-backend/.phpunit.cache
-backend/tests
-backend/dev
+src/backend/storage/app/public/*
+src/backend/storage/app/private/*
+src/backend/storage/framework/cache/*
+src/backend/storage/framework/sessions/*
+src/backend/storage/framework/testing/*
+src/backend/storage/framework/views/*
+src/backend/storage/logs/*
+src/backend/storage/pail
+src/backend/bootstrap/cache/*.php
+src/backend/.phpunit.cache
+src/backend/tests
+src/backend/dev

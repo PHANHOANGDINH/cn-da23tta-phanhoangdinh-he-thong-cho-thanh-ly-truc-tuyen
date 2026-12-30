@@ -17,10 +17,10 @@ function Open-Window($title, $dir, $cmd) {
         "`$Host.UI.RawUI.WindowTitle='$title'; cd '$dir'; $cmd"
 }
 
-Open-Window "1-Backend"   "$root\backend"  ".\serve.ps1 -PhpExecutable '$php'"
-Open-Window "2-Reverb"    "$root\backend"  "& '$php' artisan reverb:start"
-Open-Window "3-Scheduler" "$root\backend"  "& '$php' artisan schedule:work"
-Open-Window "4-Frontend"  "$root\frontend" "npm run dev"
+Open-Window "1-Backend"   "$root\src\backend"  ".\serve.ps1 -PhpExecutable '$php'"
+Open-Window "2-Reverb"    "$root\src\backend"  "& '$php' artisan reverb:start"
+Open-Window "3-Scheduler" "$root\src\backend"  "& '$php' artisan schedule:work"
+Open-Window "4-Frontend"  "$root\src\frontend" "npm run dev"
 
 Start-Sleep -Seconds 8
 Start-Process "http://localhost:5173"

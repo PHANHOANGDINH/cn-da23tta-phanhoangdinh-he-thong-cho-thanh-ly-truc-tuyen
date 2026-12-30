@@ -6,9 +6,9 @@
 # ---- 1. Frontend build ----
 FROM node:24-alpine AS frontend
 WORKDIR /app
-COPY frontend/package.json frontend/package-lock.json ./
+COPY src/frontend/package.json src/frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY frontend/ ./
+COPY src/frontend/ ./
 ARG VITE_API_BASE_URL=/
 ARG VITE_REVERB_APP_KEY=
 ARG VITE_REVERB_HOST=
@@ -45,10 +45,10 @@ COPY deploy/start.sh /usr/local/bin/passdi-start
 WORKDIR /var/www/backend
 
 # Dependencies first so code changes reuse this layer.
-COPY backend/composer.json backend/composer.lock ./
+COPY src/backend/composer.json src/backend/composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
 
-COPY backend/ ./
+COPY src/backend/ ./
 COPY --from=frontend /app/dist /var/www/frontend
 # Demo product photos and videos (local storage is not in git; Render free has no persistent disk).
 COPY deploy/storage-seed/ storage/app/public/
