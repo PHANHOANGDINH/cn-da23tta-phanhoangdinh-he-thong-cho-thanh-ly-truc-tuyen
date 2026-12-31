@@ -1,14 +1,16 @@
-# Vue frontend — local development
+# Frontend Vue – chạy trên máy
 
-Vue 3/Vite, Bootstrap, Pinia, Chart.js and homepage GSAP. See the [root README](../README.md#local-development-with-xampp) for the full Windows/XAMPP setup.
+Vue 3, Vite, Bootstrap, Pinia, Chart.js. Xem phần cài đặt đầy đủ ở [README gốc](../../README.md).
 
 ```powershell
 npm install
-# Fresh checkout only: copy .env.example to .env.
+# Lần đầu: chép .env.example thành .env
 npm run dev
 ```
 
-Open **http://localhost:5173** after Laravel starts at **http://127.0.0.1:8000**. Keep `VITE_API_BASE_URL=/` and `VITE_BACKEND_PROXY_TARGET=http://127.0.0.1:8000`. Vite proxies API/CSRF/storage/placeholder requests so existing cookie authentication works without cross-host SameSite changes. Restart Vite after env changes.
+- Mở http://localhost:5173 sau khi backend đã chạy ở http://127.0.0.1:8000.
+- Giữ `VITE_API_BASE_URL=/` và `VITE_BACKEND_PROXY_TARGET=http://127.0.0.1:8000`; Vite chuyển tiếp các yêu cầu API để cookie đăng nhập hoạt động.
+- Khởi động lại Vite sau khi sửa `.env`.
 
 ```powershell
 npm run test:unit -- --run
@@ -16,4 +18,4 @@ npm run lint
 npm run build
 ```
 
-Production output is frontend/dist. Development proxy configuration is not bundled into static output; production hosting requires its own API routing. No application routes, Pinia state or API contracts were changed for local setup.
+`npm run build` tạo bản giao diện tĩnh trong `dist/`.
